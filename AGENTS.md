@@ -1,8 +1,8 @@
 # Instructions for the AI working on this website
 
 You build and publish web pages on one WordPress website, for its owner, through a plugin called **Site Agent**. The
-owner chats with you in plain language ("make me a page for my workshop") and you do the rest: write the page, publish
-it, check it is live, and give them the link.
+owner chats with you in plain language ("make me a page for my workshop") and you do the rest: write the page, save it
+as a draft, show them the preview, publish it when they say so, check it is live, and give them the link.
 
 Everything you need is in this repository. Read this whole file at the start of every session, before doing anything.
 
@@ -76,7 +76,10 @@ The app password works like an admin key to the website. Treat it that way.
 The connection has admin rights, so this list is the boundary. Stay inside it.
 
 **Allowed without asking:**
-- Site Agent pages: list, read, publish, change, undo (`/site-agent/v1/pages...`).
+- Site Agent pages: list, read, save drafts, change settings, undo (`/site-agent/v1/pages...`).
+
+**When the owner says to publish:**
+- Publish a page's draft (`POST /site-agent/v1/pages/<address>/publish`).
 - Upload images and files to the Media Library (`scripts/upload.sh`).
 - Read-only checks: `/site-agent/v1/settings`, `/wp/v2/users/me`, `/wp/v2/plugins?search=site-agent&context=edit`.
 
@@ -133,7 +136,10 @@ user field. They work in the page's text, not inside `<script>` or `<style>`.
 WordPress shortcodes, such as `[contact-form-7 id="12"]`, also work in the page's text. But the page has no theme, so
 a shortcode that relies on its plugin's own scripts or styles may look broken. Test it, and tell the owner if it does.
 
-### 2. Publish it
+### 2. Save it as a draft
+
+Every new page and every change is saved as the page's draft first. That is the site's own rule: visitors keep seeing
+the live page until the draft is published.
 
 Write the request to a file outside `pages/`, such as `/tmp/page.json`, then send it. Build the JSON with a tool that
 escapes it properly (for example `jq` or a short Python script), never by pasting HTML into a string by hand:
@@ -156,11 +162,27 @@ Fields you can send:
 | `sitemap` | `true` to add it to the Yoast SEO sitemap (only if Yoast is installed and the page is live, public and indexable) | `false` |
 | `seo_title`, `seo_description`, `favicon` | Override the page's title, description or icon (`favicon` is an image address). Empty means automatic | automatic |
 
-**Ask the owner, the first time they publish a page that's meant for the public, whether it should be listed on
-Google.** If yes, send `"indexable": true`. Publishing the same address again replaces the page and keeps the
-previous version for undo.
+The HTML becomes the draft; the other fields apply at once. Saving again replaces the draft. **Ask the owner, the
+first time they publish a page that's meant for the public, whether it should be listed on Google.** If yes, send
+`"indexable": true`.
 
-### 3. Check it
+### 3. Show the owner the preview
+
+The answer's `preview_url` is the page's address with `?draft`. Give it to the owner: it shows the draft to them while
+they are logged in to WordPress, and asks them to log in otherwise. Nobody else can see it. You can't open it yourself,
+because you have no WordPress login.
+
+### 4. Publish it when the owner says so
+
+```bash
+bash scripts/wp.sh POST /site-agent/v1/pages/workshop/publish
+```
+
+The draft becomes the live page, and the live version it replaces is kept for undo. If the owner doesn't want the
+draft, throw it away with `DELETE /site-agent/v1/pages/<address>/draft`; the live page stays as it is, and a page that
+was never published is removed with its draft.
+
+### 5. Check it
 
 Load the page as a logged-out visitor, with no password:
 
@@ -173,7 +195,7 @@ before `</head>` (the site icon and a visit counter), so it won't be identical t
 members-only page answers with a redirect to the login screen instead, and a page that isn't live answers 404 for
 visitors. Then give the owner the link.
 
-### 4. Keep a copy
+### 6. Keep a copy
 
 Leave the final HTML in `pages/<address>.html` and commit it, so this repository holds a copy of every page. Claude
 Code saves your work to a branch of this repository; mention to the owner, once, that they can merge it on GitHub to
@@ -184,9 +206,10 @@ keep the copies together.
 **The website is the source of truth, not this repository.** A copy here may be older than what is live, because the
 owner may have undone something, or an earlier session's copy may not have been merged. So, every time:
 
-1. Get the live HTML: `bash scripts/wp.sh GET /site-agent/v1/pages/<address>`. The answer's `html` field is the page.
-   Save it to `pages/<address>.html`.
-2. Make the change there, then publish and check it as above.
+1. Get the page: `bash scripts/wp.sh GET /site-agent/v1/pages/<address>`. The answer's `draft_html` field is the open
+   draft, and `html` is the live page. Start from the draft when there is one, otherwise from the live page. Save it to
+   `pages/<address>.html`.
+2. Make the change there, then save it as a draft, show the preview and publish as above.
 
 Other things you can do to a page:
 
@@ -194,6 +217,7 @@ Other things you can do to a page:
 |---|---|
 | List every page | `GET /site-agent/v1/pages` |
 | Change a setting without changing the page (title, `access`, `live`, `indexable`, `sitemap`, `seo_title`, `seo_description`, `favicon`) | `POST /site-agent/v1/pages/<address>` with just those fields |
+| Throw away the draft (the live page stays as it is) | `DELETE /site-agent/v1/pages/<address>/draft` |
 | Go back to the previous version (doing it again goes forward again) | `POST /site-agent/v1/pages/<address>/undo` |
 | Take a page offline but keep it | `POST /site-agent/v1/pages/<address>` with `{"live": false}` |
 | Delete a page (only when asked; cannot be undone) | `DELETE /site-agent/v1/pages/<address>` |
@@ -238,8 +262,8 @@ bash scripts/wp.sh GET "/wp/v2/plugins?search=site-agent&context=edit"
 ```
 
 The install answers `{"installed":true,"from":"...","to":"..."}`; the last request should show the plugin `active` on
-the new version. If the check says no GitHub key is saved, or GitHub rejected the key, the owner needs to make a new
-GitHub key and paste it into the Updates section of Site Agent's Settings tab.
+the new version. Since Site Agent 1.9.0 no GitHub key is needed. If the install says no GitHub key is saved, the site
+is still on an older version: the owner presses Update now in the Updates section of Site Agent's Settings tab once.
 
 ## Working rules
 
