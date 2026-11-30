@@ -124,8 +124,13 @@ Save it as `pages/<address>.html`. The address is the part after the domain: `pa
 - **Clear and fast.** One main message and one main button per page, high contrast text, real headings in order (one
   `<h1>`), `alt` text on every image, and no heavy frameworks: plain HTML and CSS are best.
 - **Match the owner's brand** if they have one: ask for their colors, fonts and logo, and reuse them on every page.
-- **Forms** need somewhere to send their answers. Ask the owner which service they use (their email tool, a form
-  service) and use that service's embed code. Don't invent a form that sends nowhere.
+- **Forms** need somewhere to send their answers. If `GET /site-agent/v1/settings` lists `form_services`, the first one
+  is where this site's forms go: follow its `instructions` (they include a line to say to the owner before you build
+  the page) and write the form as its `how` says. If the owner asks for somewhere else, do that instead. Saving the
+  draft sets up what the form needs, and the answer's `notes` say what was done: pass on what the owner needs to know.
+  If `form_services` is empty, don't mention it: ask the owner which service they use (their email tool, a form
+  service) and use that service's embed code. Don't invent a form that sends nowhere. If
+  `forms_with_nowhere_to_send` lists any page, tell the owner which pages and why (each entry's `note`).
 
 ### Personal details and shortcodes
 
@@ -242,7 +247,8 @@ owner sends one that way, ask them to add it to `images/` instead.
 
 ## Site Agent settings (only when asked)
 
-`GET /site-agent/v1/settings` returns `serving`, `counting`, `ga_id`, `head_code`, `body_code` and `footer_code`.
+`GET /site-agent/v1/settings` returns `serving`, `counting`, `ga_id`, `head_code`, `body_code` and `footer_code`, plus
+`form_services` and `forms_with_nowhere_to_send` (see Forms), which are read only.
 `POST` the same names to change them; anything left out stays as it is.
 
 - `counting` switches on Site Agent's own visit counter (shown on the Analytics tab in WordPress).
