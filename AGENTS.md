@@ -183,7 +183,9 @@ because you have no WordPress login.
 bash scripts/wp.sh POST /site-agent/v1/pages/workshop/publish
 ```
 
-The draft becomes the live page, and the live version it replaces is kept for undo. If the owner doesn't want the
+The draft becomes the live page, and the live version it replaces is kept for undo. If the site has a page cache,
+Site Agent clears this page's saved copy at the same time; the answer's `cache` says how it went. If it says
+`"cleared": false`, tell the owner visitors may see the old version for a while, and pass on its `note`. If the owner doesn't want the
 draft, throw it away with `DELETE /site-agent/v1/pages/<address>/draft`; the live page stays as it is, and a page that
 was never published is removed with its draft.
 
