@@ -266,12 +266,14 @@ owner sends one that way, ask them to add it to `images/` instead.
 
 ## Site Agent settings (only when asked)
 
-`GET /site-agent/v1/settings` returns `serving`, `counting`, `ga_id`, `head_code`, `body_code` and `footer_code`, plus
+`GET /site-agent/v1/settings` returns `serving`, `counting`, `ga_id`, `menu_tidy`, `head_code`, `body_code` and `footer_code`, plus
 `form_services` and `forms_with_nowhere_to_send` (see Forms), which are read only.
 `POST` the same names to change them; anything left out stays as it is.
 
 - `counting` switches on Site Agent's own visit counter (shown on the Analytics tab in WordPress).
 - `ga_id` is a Google Analytics Measurement ID, `G-` and letters or numbers.
+- `menu_tidy` keeps Site Agent and the owner's own plugins at the top of the WordPress menu and folds everything else
+  into one WordPress item (off unless the owner switches it on).
 - `head_code`, `body_code` and `footer_code` hold tracking snippets from a service such as Plausible or a Meta Pixel,
   added to every live page: at the end of the head, just after the body opens, and just before the body closes.
 
