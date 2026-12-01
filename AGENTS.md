@@ -164,7 +164,8 @@ Fields you can send:
 | `access` | `public` for anyone, `logged_in` for logged-in members only | `public` |
 | `live` | `true` to show it to visitors. `false` makes it visible only to admins who are logged in, as a preview | `true` |
 | `indexable` | `true` to let Google and other search engines list it | `false` |
-| `sitemap` | `true` to add it to the Yoast SEO sitemap (only if Yoast is installed and the page is live, public and indexable) | `false` |
+| `sitemap` | `true` to add it to the Yoast SEO sitemap (only if Yoast is installed and the page is live, public and indexable; never the home page, whose address Yoast lists already) | `false` |
+| `home` | `true` makes it the site's home page (see below). `false` gives the home address back to WordPress | `false` |
 | `seo_title`, `seo_description`, `favicon` | Override the page's title, description or icon (`favicon` is an image address). Empty means automatic | automatic |
 
 The HTML becomes the draft; the other fields apply at once. Saving again replaces the draft. **Ask the owner, the
@@ -223,11 +224,27 @@ Other things you can do to a page:
 | Do this | Request |
 |---|---|
 | List every page | `GET /site-agent/v1/pages` |
-| Change a setting without changing the page (title, `access`, `live`, `indexable`, `sitemap`, `seo_title`, `seo_description`, `favicon`) | `POST /site-agent/v1/pages/<address>` with just those fields |
+| Change a setting without changing the page (title, `access`, `live`, `indexable`, `sitemap`, `home`, `seo_title`, `seo_description`, `favicon`) | `POST /site-agent/v1/pages/<address>` with just those fields |
 | Throw away the draft (the live page stays as it is) | `DELETE /site-agent/v1/pages/<address>/draft` |
 | Go back to the previous version (doing it again goes forward again) | `POST /site-agent/v1/pages/<address>/undo` |
 | Take a page offline but keep it | `POST /site-agent/v1/pages/<address>` with `{"live": false}` |
+| Make a page the site's home page (only when asked; see below) | `POST /site-agent/v1/pages/<address>` with `{"home": true}` |
 | Delete a page (only when asked; cannot be undone) | `DELETE /site-agent/v1/pages/<address>` |
+
+## The home page
+
+One page can be the site's home page: it shows at the site's own address (`$WP_SITE/`) and still at its own. Only
+when the owner asks for it:
+
+- The page must be published and live first. If it is hidden from search engines (`indexable` false), ask the owner
+  first, because Google won't list the home address. The answer's `notes` say so too.
+- Only one page is the home page. Making another one the home page moves it; the answer's `other_pages` lists the page
+  that stopped being it. Deleting the home page gives the home address back to WordPress.
+- Check it logged out: `curl -sS -o /dev/null -D - "$WP_SITE/"`. The answer carries `X-Site-Agent-Page: <address>` when
+  it shows the page. If it is a redirect without that line, something else on the site (for example a Redirection
+  rule; `X-Redirect-By` names it) sends the home address elsewhere: tell the owner, who turns it off there.
+- A search, a post, a feed or a page of posts at the home address still go to WordPress. Links with `?source=` or
+  `utm_` tags still show the page, and its visits are counted under its own address.
 
 ## Images
 
