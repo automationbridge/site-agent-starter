@@ -101,7 +101,8 @@ they ask whoever manages their website.
 ### 1. Write the page
 
 Save it as `pages/<address>.html`. The address is the part after the domain: `pages/workshop.html` becomes
-`https://example.com/workshop`.
+`https://example.com/workshop/` (ending in a slash or not, the way the site's own links do; the other spelling forwards
+there, so link to the page the same way the site does).
 
 - **Addresses:** lowercase letters, numbers and hyphens, up to 100 characters. The site refuses an address already used
   by a WordPress page or post, by another plugin, or one of `wp-admin`, `wp-content`, `wp-includes`, `wp-json`,
@@ -111,7 +112,8 @@ Save it as `pages/<address>.html`. The address is the part after the domain: `pa
   own header, footer, fonts and styles.
 - Include `<meta charset="utf-8">` and `<meta name="viewport" content="width=device-width, initial-scale=1">`.
 - **Write a real `<title>` and `<meta name="description">`.** If you leave them out, Site Agent fills them from the
-  page's main heading and first paragraph, and the site's icon is added automatically.
+  page's main heading and first paragraph, and the site's icon is added automatically. So is a canonical link to the
+  page's own address, unless the page has one.
 - **Images:** upload them first (see "Images") and use the address the upload gives back. Never link to an image
   on your computer, in this repository, or on a site that doesn't belong to the owner unless they gave you that link.
 - **Video:** embed it straight from where it is hosted (YouTube, Vimeo, Bunny Stream and so on) with that service's
