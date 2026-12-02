@@ -146,8 +146,8 @@ a shortcode that relies on its plugin's own scripts or styles may look broken. T
 To list the site's posts on a page and keep the list current by itself (Site Agent 2.17.0 or newer), write
 `[site_agent_posts]` in the page's text instead of copying posts in. Options: `group="category"` (one section per
 category), `categories="slug,slug"` (only these, in this order), `fields="excerpt,date,meta:field_name"` (shown after
-the title), `sort="newest|oldest|title"`, `limit="5"` (per category when grouped), `heading="h2|h3|h4"`, and
-`part="contents"` (only links to each category's section, for a jump list). It prints plain HTML with `sa-posts-*`
+the title), `sort="newest|oldest|title"`, `limit="5"` (per category when grouped), `heading="h2|h3|h4"`, `more="See all {name}"`
+(2.17.1 or newer: a link under each category's list to its category page), and `part="contents"` (only links to each category's section, for a jump list). It prints plain HTML with `sa-posts-*`
 classes (`section.sa-posts-group#<category slug>`, `h2.sa-posts-heading`, `p.sa-posts-description`,
 `a.sa-posts-link`, `span.sa-posts-title`, `span.sa-posts-meta[data-field]`, `ul.sa-posts-contents`) for the page's own
 CSS to style. Category slugs: `/wp-json/wp/v2/categories`.
